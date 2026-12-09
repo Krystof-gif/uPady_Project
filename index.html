@@ -3,1078 +3,467 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="úPods is a hybrid emergency charging cable for wireless earbuds that keeps audio playing while trickle-charging from your phone." />
-  <title>úPods — Hybrid Emergency Charging Cable for Wireless Earbuds</title>
+  <meta name="description" content="úPods is a cable that charges your wireless earbuds from your phone while they stay in your ears, so the music, call or class never stops." />
+  <title>úPods — Charge your earbuds without taking them out</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
   </script>
   <style>
     :root {
-      --bg: #f4f8ff;
-      --bg-soft: #e8f1ff;
-      --panel: rgba(255, 255, 255, 0.82);
-      --panel-strong: rgba(255, 255, 255, 0.94);
-      --border: rgba(109, 135, 182, 0.16);
-      --text: #0b1730;
-      --muted: rgba(11, 23, 48, 0.74);
-      --subtle: rgba(11, 23, 48, 0.56);
-      --accent: #39b6ff;
-      --accent-2: #58d0ff;
-      --accent-glow: rgba(57, 182, 255, 0.18);
-      --shadow: 0 22px 60px rgba(27, 54, 92, 0.12);
-      --radius-xl: 32px;
-      --radius-lg: 24px;
-      --radius-md: 18px;
-      --radius-sm: 14px;
-      --container: min(1160px, calc(100% - 2rem));
+      --bg: #f2f2f2;
+      --paper: #ffffff;
+      --ink: #0b0b0b;
+      --muted: #4a4a4a;
+      --soft: #9a9a9a;
+      --blue: #3a7bf0;
+      --steel: #4f7ba8;
+      --sky: #e1f0fb;
+      --sky-strong: #bfe3f4;
+      --lavender: #d5d8ff;
+      --red: #c8213a;
+      --line: 2px solid var(--ink);
+      --radius: 34px;
+      --radius-sm: 22px;
+      --container: min(1180px, calc(100% - 2.5rem));
+      --display: "Archivo", "Arial Black", system-ui, sans-serif;
+      --body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
     body {
       margin: 0;
-      font-family: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(57, 182, 255, 0.18), transparent 22%),
-        radial-gradient(circle at 86% 14%, rgba(88, 208, 255, 0.16), transparent 20%),
-        radial-gradient(circle at 72% 76%, rgba(57, 182, 255, 0.08), transparent 28%),
-        linear-gradient(180deg, #ffffff 0%, var(--bg) 48%, #eef5ff 100%);
-      color: var(--text);
-      min-height: 100vh;
-      text-rendering: optimizeLegibility;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 1.08rem;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image: linear-gradient(rgba(18, 40, 70, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(18, 40, 70, 0.04) 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: linear-gradient(180deg, rgba(0,0,0,0.58), transparent 80%);
-      opacity: 0.6;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    img, svg {
-      display: block;
-      max-width: 100%;
-    }
+    a { color: inherit; }
+    img, svg { display: block; max-width: 100%; }
+    img { height: auto; }
+    .container { width: var(--container); margin: 0 auto; }
 
     .skip-link {
-      position: absolute;
-      left: 1rem;
-      top: -100px;
-      z-index: 1000;
-      padding: 0.85rem 1rem;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #00111f;
-      font-weight: 700;
-      transition: top 0.2s ease;
+      position: absolute; left: 1rem; top: -100px; z-index: 1000;
+      padding: .8rem 1rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700;
     }
+    .skip-link:focus { top: 1rem; }
 
-    .skip-link:focus {
-      top: 1rem;
-    }
-
-    .container {
-      width: var(--container);
-      margin: 0 auto;
-    }
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(18px);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 249, 255, 0.78));
-      border-bottom: 1px solid rgba(109, 135, 182, 0.12);
-    }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      min-height: 76px;
-      padding: 0.9rem 0;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      text-transform: none;
-    }
-
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      object-fit: cover;
-      background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 0 28px rgba(57, 182, 255, 0.18);
-      border: 1px solid rgba(109, 135, 182, 0.14);
-    }
-
-    .brand-wordmark {
-      line-height: 1;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 1.1rem;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .nav a {
-      color: rgba(11, 23, 48, 0.66);
-      font-size: 0.94rem;
-      transition: color 0.2s ease;
-    }
-
-    .nav a:hover,
-    .nav a:focus-visible {
-      color: var(--text);
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 3rem 0 2rem;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
-      gap: 3rem;
-      align-items: start;
-      min-height: calc(100vh - 76px);
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.52rem 0.85rem;
-      border-radius: 999px;
-      border: 1px solid rgba(57, 182, 255, 0.24);
-      background: rgba(57, 182, 255, 0.08);
-      color: #b9e6ff;
-      font-size: 0.88rem;
-      letter-spacing: 0.02em;
-      margin-bottom: 1.35rem;
-    }
-
-    .eyebrow-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-2);
-      box-shadow: 0 0 18px rgba(124, 246, 197, 0.9);
-    }
-
-    h1, h2, h3 {
+    /* ---------- Display type (the wide, heavy slide headings) ---------- */
+    .display {
+      font-family: var(--display);
+      font-stretch: 125%;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.035em;
+      line-height: .98;
       margin: 0;
-      line-height: 1;
-      letter-spacing: -0.05em;
     }
-
-    .hero h1 {
-      font-size: clamp(3.3rem, 8vw, 6.8rem);
-      line-height: 0.94;
-      max-width: 11ch;
-      text-wrap: balance;
-    }
-
-    .hero h1 .accent {
-      color: var(--accent);
-      text-shadow: 0 0 32px rgba(57, 182, 255, 0.14);
-    }
-
-    .lead {
-      margin: 1.3rem 0 0;
-      max-width: 60ch;
-      color: var(--muted);
-      font-size: clamp(1.05rem, 2vw, 1.22rem);
-      line-height: 1.65;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 0.9rem;
-      flex-wrap: wrap;
-      margin-top: 2rem;
-    }
-
-    .countdown {
-      margin-top: 1.35rem;
-      padding: 1rem 1.05rem;
-      border-radius: var(--radius-lg);
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(109, 135, 182, 0.14);
-      box-shadow: 0 12px 28px rgba(31, 61, 108, 0.06);
-      max-width: 620px;
-    }
-
-    .countdown-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin-bottom: 0.8rem;
-      color: #24598f;
-      font-size: 0.84rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
-    }
-
-    .countdown-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.7rem;
-    }
-
-    .countdown-unit {
-      padding: 0.85rem 0.75rem;
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(244, 249, 255, 0.98), rgba(235, 243, 255, 0.98));
-      border: 1px solid rgba(109, 135, 182, 0.12);
+    .section-title {
+      font-size: clamp(2.1rem, 5.6vw, 4.6rem);
       text-align: center;
+      text-wrap: balance;
+      margin-bottom: .45em;
     }
-
-    .countdown-unit strong {
-      display: block;
-      font-size: clamp(1.35rem, 2.8vw, 2rem);
-      line-height: 1;
-      letter-spacing: -0.06em;
-      color: var(--text);
+    .section-lead {
+      max-width: 60ch;
+      margin: 0 auto 3rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.15rem;
     }
+    .accent-italic { color: var(--steel); font-style: italic; font-weight: 500; }
 
-    .countdown-unit span {
-      display: block;
-      margin-top: 0.35rem;
-      color: var(--subtle);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.65rem;
-      padding: 0.95rem 1.25rem;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      font-weight: 700;
-      font-size: 0.98rem;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-      cursor: pointer;
-      min-height: 50px;
-    }
-
-    .btn:hover,
-    .btn:focus-visible {
-      transform: translateY(-2px);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #5edbff);
-      color: #00101c;
-      box-shadow: 0 18px 34px rgba(57, 182, 255, 0.18), 0 0 0 1px rgba(57, 182, 255, 0.12) inset;
-    }
-
-    .btn-secondary {
-      background: rgba(255,255,255,0.78);
-      border-color: rgba(109, 135, 182, 0.18);
-      color: var(--text);
+    /* ---------- Header with breadcrumb, like the slides ---------- */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(242, 242, 242, .9);
       backdrop-filter: blur(12px);
     }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      min-height: 76px;
+    }
+    .crumbs {
+      display: flex; align-items: center; gap: .7rem;
+      font-size: 1.12rem; white-space: nowrap; min-width: 0;
+    }
+    .crumbs a { text-decoration: none; color: var(--soft); }
+    .crumbs a:hover { color: var(--ink); }
+    .crumbs .sep { color: var(--soft); font-size: .9em; }
+    .crumbs .logo { height: 48px; width: auto; margin-right: .4rem; }
+    .crumbs .current { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+    .nav { display: flex; align-items: center; gap: 1.6rem; }
+    .nav a { text-decoration: none; color: var(--muted); font-weight: 500; }
+    .nav a:hover, .nav a:focus-visible { color: var(--ink); }
+    .nav .nav-cta {
+      padding: .55rem 1.1rem; border: var(--line); border-radius: 999px; color: var(--ink);
+    }
+    .nav .nav-cta:hover { background: var(--ink); color: #fff; }
+    .menu-btn {
+      display: none; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; padding: 10px;
+    }
+    .menu-btn span { display: block; height: 3px; background: var(--ink); border-radius: 2px; margin: 5px 0; }
 
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9rem;
-      margin-top: 2.4rem;
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; gap: .8rem;
+      padding: .9rem 1.5rem; border-radius: 999px; border: var(--line);
+      font: 600 1.02rem var(--body); text-decoration: none; cursor: pointer;
+      transition: transform .2s ease, background .2s ease, color .2s ease;
+      background: transparent; color: var(--ink);
+    }
+    .btn:hover, .btn:focus-visible { transform: translateY(-2px); }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover { background: var(--blue); border-color: var(--blue); }
+    .btn .arrow {
+      display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem;
+      border-radius: 50%; border: 1.5px solid currentColor; font-size: .9rem;
     }
 
-    .metric {
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(109, 135, 182, 0.14);
+    .section { padding: 6rem 0; }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 3rem 0 4rem; }
+    .hero-kicker {
+      text-align: center; font-family: var(--display); font-stretch: 125%; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .02em; font-size: .95rem; color: var(--steel); margin: 0 0 1rem;
+    }
+    .hero-logo {
+      display: block; height: clamp(220px, 32vw, 340px); width: auto; margin: .4rem auto 2.2rem;
+      animation: bob 5s ease-in-out infinite;
+    }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+    .hero h1 {
+      font-size: clamp(1.9rem, 8.4vw, 7rem);
+      text-align: center;
+      text-wrap: balance;
+    }
+    .hero-sub {
+      max-width: 52ch; margin: 1.6rem auto 0; text-align: center;
+      font-size: clamp(1.1rem, 2vw, 1.35rem); color: var(--muted);
+    }
+    .hero-actions { display: flex; gap: .9rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+
+    .hero-grid {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+      gap: 1.5rem; margin-top: 3.5rem; align-items: stretch;
     }
 
-    .metric strong {
-      display: block;
-      font-size: 1.3rem;
-      margin-bottom: 0.3rem;
-      color: #0b1730;
+    .frame {
+      border: var(--line); border-radius: var(--radius); background: var(--paper); overflow: hidden;
     }
 
-    .metric span {
-      color: var(--subtle);
-      font-size: 0.92rem;
-      line-height: 1.4;
-    }
-
-    .hero-visual {
-      position: relative;
-      min-height: 0;
-      display: grid;
-      place-items: center;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(16px);
-      opacity: 0.92;
-      animation: float 10s ease-in-out infinite;
-    }
-
-    .orb.one {
-      width: 240px;
-      height: 240px;
-      background: radial-gradient(circle, rgba(57,182,255,0.2), rgba(57,182,255,0));
-      top: 8%;
-      right: 6%;
-      animation-delay: -2s;
-    }
-
-    .orb.two {
-      width: 180px;
-      height: 180px;
-      background: radial-gradient(circle, rgba(88,208,255,0.18), rgba(88,208,255,0));
-      bottom: 6%;
-      left: 8%;
-    }
-
-    .panel {
-      position: relative;
-      width: min(100%, 540px);
-      padding: 1.2rem;
-      border-radius: 34px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(238, 245, 255, 0.96));
-      border: 1px solid rgba(109, 135, 182, 0.16);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .panel::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top, rgba(57, 182, 255, 0.08), transparent 42%);
-      pointer-events: none;
-    }
-
-    .panel-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      position: absolute;
-      z-index: 2;
-      left: 1.1rem;
-      top: 1.1rem;
-      padding: 0.52rem 0.8rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(57, 182, 255, 0.14);
-      color: #12325a;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .panel-badge i {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-2);
-      box-shadow: 0 0 14px rgba(124, 246, 197, 0.9);
-      display: inline-block;
-    }
-
-    .hero-product-logo {
-      position: relative;
-      z-index: 1;
-      display: block;
-      width: min(210px, 62%);
-      margin: 2rem auto 0.55rem;
-      object-fit: contain;
-      filter: drop-shadow(0 10px 26px rgba(24, 57, 97, 0.18));
-    }
-
-    .illustration {
-      position: relative;
-      z-index: 1;
-      aspect-ratio: 1 / 1.06;
-      margin-top: 2rem;
-    }
-
-    .illustration svg {
-      width: 100%;
-      height: auto;
-    }
-
-    .illustration {
-      aspect-ratio: auto;
-      margin-top: 0.75rem;
-    }
-
+    /* 3D viewer (kept from the previous site, re-framed) */
+    .viewer-card { padding: 14px; display: flex; flex-direction: column; }
     .upods-stage {
-      position: relative;
-      width: 100%;
-      height: clamp(340px, 31vw, 410px);
-      overflow: hidden;
-      border-radius: 24px;
+      position: relative; width: 100%; flex: 1; min-height: 380px;
+      overflow: hidden; border-radius: 22px;
       background:
         radial-gradient(circle at 50% 38%, rgba(120, 209, 255, 0.18), transparent 34%),
         radial-gradient(ellipse at 50% 42%, rgba(49, 100, 132, 0.92), rgba(25, 48, 69, 0.97) 48%, #101a28 100%);
-      border: 1px solid rgba(78, 119, 151, 0.32);
       touch-action: pan-y;
     }
-
-    .upods-stage::after {
-      content: "";
-      position: absolute;
-      width: 62%;
-      height: 9%;
-      left: 19%;
-      bottom: 8%;
-      border-radius: 50%;
-      background: rgba(35, 72, 115, 0.13);
-      filter: blur(20px);
-      pointer-events: none;
-    }
-
-    #upods-viewer,
-    #upods-fallback {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    #upods-viewer {
-      opacity: 0;
-      cursor: grab;
-      touch-action: none;
-      transition: opacity 0.45s ease;
-    }
-
+    #upods-viewer, #upods-fallback { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    #upods-viewer { opacity: 0; cursor: grab; touch-action: none; transition: opacity .45s ease; }
     #upods-viewer.is-ready { opacity: 1; }
     #upods-viewer:active { cursor: grabbing; }
-
-    #upods-fallback {
-      transition: opacity 0.45s ease;
-    }
-
-    #upods-fallback.is-hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
-
+    #upods-fallback { transition: opacity .45s ease; }
+    #upods-fallback.is-hidden { opacity: 0; visibility: hidden; }
     .viewer-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 2;
-      padding: 0.45rem 0.7rem;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.9);
-      border: 1px solid rgba(57,182,255,0.22);
-      color: #173756;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 8px 20px rgba(2, 17, 33, 0.16);
+      position: absolute; top: 14px; left: 14px; z-index: 2;
+      padding: .45rem .85rem; border-radius: 999px; background: rgba(255,255,255,.92);
+      font-size: .8rem; font-weight: 700; color: #173756;
     }
-
     .viewer-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.8rem;
-      padding: 0.8rem 0.25rem 0;
-      color: #31506d;
-      font-size: 0.78rem;
+      display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap;
+      padding: .9rem .4rem .2rem; font-size: .95rem; color: var(--muted);
     }
-
-    .colorways {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-    }
-
-    .colorway-buttons {
-      display: flex;
-      gap: 0.45rem;
-    }
-
+    .colorway-buttons { display: flex; gap: .45rem; flex-wrap: wrap; }
     .colorway-button {
-      width: 23px;
-      height: 23px;
-      padding: 0;
-      border: 2px solid rgba(26, 49, 74, 0.18);
-      border-radius: 50%;
-      background: var(--swatch);
-      cursor: pointer;
+      width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer;
+      border: 2px solid rgba(0,0,0,.18); background: var(--swatch);
+      transition: transform .15s ease;
+    }
+    .colorway-button:hover { transform: scale(1.12); }
+    .colorway-button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .colorway-button.is-new { position: relative; }
+    .new-tag {
+      font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      padding: .15rem .5rem; border-radius: 999px; background: var(--sky); color: var(--steel);
     }
 
-    .colorway-button[aria-pressed="true"] {
-      outline: 2px solid #1b3652;
-      outline-offset: 2px;
+    /* Save the date */
+    .save-date { display: flex; flex-direction: column; gap: 1.1rem; }
+    .countdown-card {
+      background: var(--sky); border: var(--line); border-radius: var(--radius);
+      padding: 1.6rem 1.4rem 1.3rem; text-align: center;
     }
-
-    .reference-link {
-      display: inline-flex;
-      margin-top: 0.35rem;
-      color: #24598f;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    .countdown-card h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin-bottom: 1rem; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+    .countdown-unit strong {
+      display: block; font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1; font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
-
-    .section {
-      padding: 5.5rem 0;
-      position: relative;
+    .countdown-unit:last-child strong { color: #5b9ad8; }
+    .countdown-unit span {
+      display: block; margin-top: .55rem; padding-top: .45rem; border-top: 2px solid var(--ink);
+      font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
     }
+    .mini-card { padding: 1.4rem 1.5rem; }
+    .mini-card p { margin: 0; color: var(--muted); }
+    .mini-card strong { display: block; color: var(--ink); font-size: 1.15rem; margin-bottom: .25rem; }
 
-    .section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 2rem;
-      margin-bottom: 2rem;
+    /* ---------- Benefits (arc of numbered circles) ---------- */
+    /* Desktop: photo on the left, numbers sitting on one big arc, like the "Remember us?" slide.
+       Geometry: arc centre (--cx, 320px), radius 320px; item centres at y = 110/250/390/530. */
+    .why-stage { --cx: 300px; position: relative; height: 650px; }
+    .why-arc {
+      position: absolute; left: calc(var(--cx) - 320px); top: 0; width: 640px; height: 640px;
+      border: 2px solid #b9b9b9; border-radius: 50%;
+      clip-path: inset(0 0 0 57%); pointer-events: none;
     }
-
-    .section-heading h2 {
-      font-size: clamp(2rem, 4vw, 3.2rem);
-      line-height: 1;
-      max-width: 14ch;
+    .why-photo { position: absolute; left: 20px; top: 110px; width: 420px; z-index: 1; }
+    .why-photo img { width: 100%; }
+    .benefits-list { list-style: none; margin: 0; padding: 0; }
+    .benefit {
+      position: absolute; z-index: 2;
+      left: calc(var(--cx) + var(--dx) - 48px); top: calc(var(--y) - 48px);
+      right: 0; min-height: 96px;
+      display: flex; align-items: center; gap: 2rem;
     }
-
-    .section-heading p {
-      color: var(--muted);
-      max-width: 44ch;
-      margin: 0;
-      line-height: 1.7;
+    .benefit:nth-child(1) { --dx: 241px; --y: 110px; }
+    .benefit:nth-child(2) { --dx: 312px; --y: 250px; }
+    .benefit:nth-child(3) { --dx: 312px; --y: 390px; }
+    .benefit:nth-child(4) { --dx: 241px; --y: 530px; }
+    .num {
+      flex: 0 0 auto; width: 96px; height: 96px; border-radius: 50%;
+      display: grid; place-items: center; background: var(--bg);
+      border: 2px solid #a9a9a9; box-shadow: inset 0 0 0 6px var(--bg), inset 0 0 0 7.5px #cfcfcf;
+      font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 1.55rem;
     }
+    .benefit h3 { margin: 0; font-size: clamp(1.5rem, 2.5vw, 2.2rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+    .benefit p { margin: .35rem 0 0; font-size: 1.2rem; color: var(--ink); }
 
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
+    /* ---------- Problem ---------- */
+    .problem-grid {
+      display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 3rem; align-items: center;
     }
-
-    .card {
-      padding: 1.35rem;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(240, 246, 255, 0.96));
-      border: 1px solid rgba(109, 135, 182, 0.14);
-      box-shadow: 0 10px 30px rgba(31, 61, 108, 0.08);
-      min-height: 100%;
+    .photo-lav {
+      border: 10px solid var(--lavender); background: var(--lavender); max-width: 540px;
     }
-
-    .card h3 {
-      font-size: 1.18rem;
-      line-height: 1.2;
-      margin-bottom: 0.7rem;
+    .problem-copy p { font-size: 1.2rem; margin: 0 0 1.3rem; }
+    .problem-copy .big-q { font-size: 1.5rem; font-weight: 600; }
+    .stat-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.8rem; }
+    .stat {
+      flex: 1 1 180px; border: var(--line); border-radius: var(--radius-sm); padding: 1rem 1.2rem; background: var(--paper);
     }
-
-    .card p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.65;
-      font-size: 0.98rem;
+    .stat strong {
+      display: block; font-family: var(--display); font-stretch: 125%; font-weight: 900;
+      font-size: 2rem; color: var(--blue); line-height: 1.1;
     }
+    .stat span { color: var(--muted); font-size: .98rem; line-height: 1.4; display: block; margin-top: .3rem; }
 
-    .problem-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .problem-item {
-      padding: 1.2rem 1.25rem;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(109, 135, 182, 0.12);
-      display: flex;
-      gap: 0.95rem;
-      align-items: flex-start;
-    }
-
-    .problem-icon {
-      flex: 0 0 auto;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: rgba(57, 182, 255, 0.12);
-      border: 1px solid rgba(57, 182, 255, 0.16);
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .problem-item strong {
-      display: block;
-      margin-bottom: 0.35rem;
-      font-size: 1rem;
-    }
-
-    .problem-item span {
-      display: block;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
+    /* ---------- How it works ---------- */
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; counter-reset: step; }
     .step {
-      position: relative;
-      padding: 1.3rem;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(240, 246, 255, 0.96));
-      border: 1px solid rgba(109, 135, 182, 0.14);
-      overflow: hidden;
+      position: relative; border: var(--line); border-radius: var(--radius); background: var(--paper);
+      padding: 1.3rem 1.3rem 1.6rem; display: flex; flex-direction: column;
+    }
+    .step .num { width: 62px; height: 62px; font-size: 1.1rem; margin-bottom: .2rem; background: var(--paper);
+      box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px #d5d5d5; }
+    .step-art { height: 150px; margin: .3rem 0 1rem; display: grid; place-items: center; }
+    .step-art svg { height: 100%; width: auto; }
+    .step h3 { margin: 0 0 .45rem; font-size: 1.35rem; line-height: 1.2; }
+    .step p { margin: 0; color: var(--muted); }
+    .step:not(:last-child)::after {
+      content: "→"; position: absolute; right: -1.05rem; top: 50%; transform: translateY(-50%);
+      width: 2rem; height: 2rem; border-radius: 50%; background: var(--bg); border: var(--line);
+      display: grid; place-items: center; font-size: 1rem; z-index: 2;
+    }
+    .release-note {
+      margin: 1.6rem auto 0; max-width: 760px; text-align: center;
+      background: var(--sky); border-radius: 999px; padding: .9rem 1.6rem; font-size: 1.05rem;
     }
 
-    .step::after {
-      content: "";
-      position: absolute;
-      inset: auto -20px -30px auto;
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(57, 182, 255, 0.12), transparent 65%);
-      pointer-events: none;
+    /* ---------- Storyboard ---------- */
+    .storyboard { padding: clamp(1rem, 3vw, 2.4rem); }
+    .storyboard-label {
+      font-family: var(--body); letter-spacing: .2em; font-size: clamp(1.6rem, 4vw, 2.8rem);
+      color: #c9ccff; font-weight: 400; margin: 0 0 1.2rem;
+    }
+    .story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem 3rem; }
+    .story { position: relative; margin: 0; }
+    .story:not(:nth-child(3n))::after {
+      content: ""; position: absolute; right: -2.75rem; top: 38%; width: 2.5rem; height: 12px;
+      background:
+        linear-gradient(var(--lavender), var(--lavender)) left center / calc(100% - 12px) 6px no-repeat,
+        conic-gradient(from -135deg at 100% 50%, var(--lavender) 90deg, transparent 0) right center / 14px 22px no-repeat;
+      height: 22px;
+    }
+    .story-img { aspect-ratio: 1.12; }
+    .story-img img { width: 100%; height: 100%; object-fit: contain; }
+    .story figcaption { margin-top: .7rem; font-size: 1rem; color: var(--muted); }
+    .story figcaption b { color: var(--ink); }
+
+    /* ---------- Anatomy ---------- */
+    .anatomy-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center;
+    }
+    .anatomy-figure { padding: 1.5rem; }
+    .anatomy-figure svg { width: 100%; height: auto; }
+    .parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+    .part {
+      display: grid; grid-template-columns: 54px 1fr; gap: 1.1rem; align-items: start;
+      border: var(--line); border-radius: var(--radius-sm); background: var(--paper); padding: 1.1rem 1.3rem;
+    }
+    .part .tag {
+      width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--sky); font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 1.1rem;
+    }
+    .part h3 { margin: 0 0 .2rem; font-size: 1.2rem; }
+    .part p { margin: 0; color: var(--muted); }
+
+    /* ---------- Situations ---------- */
+    .situations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    .situation {
+      border: var(--line); border-radius: var(--radius); background: var(--bg); padding: 1.1rem 1.1rem 1.6rem; text-align: center;
+    }
+    .situation .pic {
+      border-radius: 26px; background: var(--paper); aspect-ratio: 1.6; display: grid; place-items: center; overflow: hidden;
+    }
+    .situation .pic svg { width: 62%; height: auto; }
+    .situation hr { border: 0; border-top: 2px solid #a5a5a5; margin: 1.1rem .4rem; }
+    .situation h3 { margin: 0 0 .3rem; font-size: 1.35rem; }
+    .situation p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .situations-note { text-align: center; color: #12402f; margin: 1.8rem 0 0; font-size: 1.1rem; }
+
+    /* ---------- Real life gallery ---------- */
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .gallery figure { margin: 0; position: relative; overflow: hidden; border-radius: var(--radius); border: var(--line); }
+    .gallery img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .5s ease; }
+    .gallery figure:hover img { transform: scale(1.04); }
+    .gallery figcaption {
+      position: absolute; left: .8rem; bottom: .8rem; padding: .4rem .9rem; border-radius: 999px;
+      background: rgba(255,255,255,.92); font-weight: 600; font-size: .95rem;
     }
 
-    .step-number {
-      display: inline-grid;
-      place-items: center;
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: 50%;
-      margin-bottom: 1rem;
-      background: linear-gradient(135deg, rgba(57, 182, 255, 0.2), rgba(124, 246, 197, 0.2));
-      color: #0b1730;
-      border: 1px solid rgba(57, 182, 255, 0.18);
-      font-weight: 700;
+    /* ---------- Journey ---------- */
+    .journey { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+    .journey figure { margin: 0; display: flex; flex-direction: column; }
+    .journey .label {
+      font-family: var(--display); font-stretch: 125%; font-weight: 900; text-transform: uppercase;
+      font-size: clamp(1.1rem, 2.2vw, 1.7rem); margin-bottom: .6rem;
     }
+    .journey .frame { aspect-ratio: 4 / 5; border-radius: var(--radius-sm); }
+    .journey .frame img { width: 100%; height: 100%; object-fit: cover; }
+    .journey figcaption { margin-top: .6rem; color: var(--muted); }
+    .journey-foot { text-align: center; font-size: clamp(1.2rem, 3vw, 2.2rem); margin-top: 2.4rem; }
+    .sketch-card { margin-top: 2.4rem; padding: 1rem; }
+    .sketch-card img { width: 100%; }
+    .sketch-card p { text-align: center; color: var(--muted); margin: .4rem 0 .3rem; }
 
-    .step h3 {
-      margin-bottom: 0.55rem;
-      font-size: 1.12rem;
-      line-height: 1.22;
+    /* ---------- FAQ ---------- */
+    .faq { max-width: 880px; margin: 0 auto; display: grid; gap: .9rem; }
+    .faq details { border: var(--line); border-radius: var(--radius-sm); background: var(--paper); padding: 0 1.4rem; }
+    .faq summary {
+      cursor: pointer; list-style: none; padding: 1.15rem 0; font-weight: 700; font-size: 1.18rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
     }
-
-    .step p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.62;
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: "+"; flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%; border: 1.5px solid var(--ink);
+      display: grid; place-items: center; font-weight: 500; transition: transform .2s ease;
     }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { margin: 0 0 1.2rem; color: var(--muted); }
 
-    .feature-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: 1rem;
-      align-items: stretch;
-    }
-
-    .feature-highlights {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .feature-spot {
-      padding: 1.4rem;
-      border-radius: var(--radius-xl);
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(232, 243, 255, 0.96));
-      border: 1px solid rgba(57, 182, 255, 0.14);
-      box-shadow: var(--shadow);
-      min-height: 180px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .feature-spot strong {
-      font-size: 1.2rem;
-      margin-bottom: 0.45rem;
-    }
-
-    .feature-spot p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.65;
-      max-width: 36ch;
-    }
-
-    .feature-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .feature-card {
-      padding: 1.25rem;
-      border-radius: var(--radius-lg);
-      background: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(109, 135, 182, 0.12);
-    }
-
-    .feature-card .label {
-      display: inline-flex;
-      padding: 0.36rem 0.6rem;
-      border-radius: 999px;
-      background: rgba(57, 182, 255, 0.08);
-      color: #24598f;
-      border: 1px solid rgba(57, 182, 255, 0.14);
-      font-size: 0.8rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .feature-card h3 {
-      font-size: 1.13rem;
-      line-height: 1.24;
-      margin-bottom: 0.5rem;
-    }
-
-    .feature-card p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-
-    .audience-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .persona {
-      position: relative;
-      padding: 1.4rem;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(240, 246, 255, 0.96));
-      border: 1px solid rgba(109, 135, 182, 0.14);
-    }
-
-    .persona::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto auto 0;
-      width: 100%;
-      height: 3px;
-      background: linear-gradient(90deg, var(--accent), rgba(88, 208, 255, 0.9));
-      opacity: 0.9;
-    }
-
-    .persona h3 {
-      font-size: 1.14rem;
-      margin-bottom: 0.6rem;
-      padding-top: 0.4rem;
-    }
-
-    .persona p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.68;
-    }
-
-    .faq-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .faq-item {
-      padding: 1.3rem 1.25rem;
-      border-radius: var(--radius-lg);
-      background: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(109, 135, 182, 0.12);
-    }
-
-    .faq-item h3 {
-      font-size: 1.08rem;
-      line-height: 1.25;
-      margin-bottom: 0.55rem;
-    }
-
-    .faq-item p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-
-    .signup {
-      display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: 1rem;
-      align-items: stretch;
-    }
-
-    .signup-copy {
-      padding: 1.5rem;
-      border-radius: var(--radius-xl);
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(232, 243, 255, 0.96));
-      border: 1px solid rgba(57, 182, 255, 0.14);
-    }
-
-    .signup-copy h2 {
-      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-      margin-bottom: 0.6rem;
-      line-height: 1.02;
-    }
-
-    .signup-copy p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.68;
-    }
-
-    .form-card {
-      padding: 1.5rem;
-      border-radius: var(--radius-xl);
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(109, 135, 182, 0.14);
-      box-shadow: var(--shadow);
-    }
-
-    form {
-      display: grid;
-      gap: 0.9rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 0.38rem;
-    }
-
+    /* ---------- Waitlist ---------- */
+    .signup { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.2rem; }
+    .signup-copy { background: var(--sky); padding: 2rem; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    .signup-copy > * { position: relative; }
+    .signup-logo { position: absolute !important; right: 1.2rem; bottom: 1rem; height: 120px; width: auto; opacity: .9; }
+    .signup-copy h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); margin-bottom: .8rem; }
+    .signup-copy p { margin: 0; color: var(--muted); }
+    .form-card { padding: 2rem; }
+    form { display: grid; gap: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: .35rem; }
     input, textarea {
-      width: 100%;
-      border: 1px solid rgba(109, 135, 182, 0.18);
-      background: rgba(255, 255, 255, 0.96);
-      color: var(--text);
-      border-radius: 16px;
-      padding: 0.95rem 1rem;
-      font: inherit;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      width: 100%; border: 1.5px solid #bdbdbd; background: var(--bg); color: var(--ink);
+      border-radius: 16px; padding: .9rem 1rem; font: inherit; outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
     }
+    input:focus, textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(58,123,240,.18); }
+    textarea { resize: vertical; min-height: 110px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .helper { margin: 0; font-size: .95rem; color: var(--muted); }
+    .helper.is-success { color: #1d6a3a; }
+    .helper.is-error { color: #a02432; }
 
-    input:focus,
-    textarea:focus {
-      border-color: rgba(57, 182, 255, 0.6);
-      box-shadow: 0 0 0 4px rgba(57, 182, 255, 0.16);
-    }
+    /* ---------- Team ---------- */
+    .team { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+    .member { text-align: center; }
+    .member svg { width: 100%; max-width: 170px; margin: 0 auto .6rem; }
+    .member span { display: block; font-size: 1.12rem; line-height: 1.35; }
 
-    textarea {
-      resize: vertical;
-      min-height: 120px;
-    }
+    /* ---------- Footer ---------- */
+    .site-footer { padding: 2.5rem 0 3rem; border-top: 2px solid #d9d9d9; color: var(--muted); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .footer-brand { display: flex; align-items: center; gap: .7rem; color: var(--ink); font-weight: 700; }
+    .footer-brand img { height: 64px; width: auto; }
+    .next-link { display: inline-flex; align-items: center; gap: .8rem; color: var(--soft); text-decoration: none; font-size: 1.2rem; }
+    .next-link:hover { color: var(--ink); }
 
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem;
-    }
+    /* ---------- Reveal ---------- */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
 
-    .helper {
-      color: var(--subtle);
-      font-size: 0.88rem;
-      line-height: 1.55;
-      margin: 0;
-    }
-
-    .helper.is-success {
-      color: #21693d;
-    }
-
-    .helper.is-error {
-      color: #8f2730;
-    }
-
-    .footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.65rem;
-      margin-bottom: 0.2rem;
-      color: var(--text);
-      letter-spacing: 0.02em;
-    }
-
-    .footer-brand img {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid rgba(109, 135, 182, 0.14);
-      background: rgba(255, 255, 255, 0.9);
-    }
-
-    .site-footer {
-      padding: 2.25rem 0 3rem;
-      border-top: 1px solid rgba(109, 135, 182, 0.12);
-      color: var(--subtle);
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .footer-links a:hover,
-    .footer-links a:focus-visible {
-      color: var(--text);
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-      will-change: opacity, transform;
-    }
-
-    .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-12px) scale(1.02); }
-    }
-
+    /* ---------- Responsive ---------- */
     @media (max-width: 1040px) {
-      .hero-grid,
-      .feature-layout,
-      .signup {
-        grid-template-columns: 1fr;
-      }
-
-      .hero {
-        padding-top: 3.4rem;
-      }
-
-      .hero-grid {
-        min-height: unset;
-      }
-
-      .hero-visual {
-        min-height: 0;
-      }
-
-      .cards-grid,
-      .steps,
-      .audience-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .hero-grid, .benefits-grid, .problem-grid, .anatomy-grid, .signup { grid-template-columns: 1fr; }
+      .steps, .situations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step:nth-child(2)::after { display: none; }
+      .team { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .photo-lav { margin: 0 auto; }
+      /* Stack the arc layout */
+      .why-stage { height: auto; display: grid; gap: 2rem; justify-items: center; }
+      .why-arc { display: none; }
+      .why-photo { position: static; width: min(340px, 80%); }
+      .benefits-list { display: grid; gap: 1.2rem; width: 100%; max-width: 620px; }
+      .benefit { position: static; min-height: 0; }
+      .benefit:nth-child(2), .benefit:nth-child(3) { margin-left: 2.5rem; }
     }
-
-    @media (max-width: 720px) {
-      .header-inner {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .nav {
-        justify-content: flex-start;
-        gap: 0.8rem;
-      }
-
-      .section {
-        padding: 4.2rem 0;
-      }
-
-      .hero h1 {
-        font-size: clamp(2.8rem, 15vw, 4.6rem);
-      }
-
-      .hero-metrics,
-      .cards-grid,
-      .problem-list,
-      .steps,
-      .feature-list,
-      .audience-grid,
-      .faq-grid,
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-
-      .countdown-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .section-heading {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .hero-visual {
-        min-height: 0;
-      }
-
-      .panel {
-        padding: 1rem;
-        border-radius: 28px;
-      }
-
-      .hero-product-logo {
-        width: min(160px, 60%);
-        margin-top: 2.2rem;
-      }
-
-      .signup-copy,
-      .form-card {
-        padding: 1.2rem;
-      }
+    @media (max-width: 760px) {
+      .nav { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; align-items: flex-start;
+        gap: 1rem; padding: 1.2rem 1.25rem 1.6rem; background: var(--bg); border-bottom: 2px solid var(--ink); }
+      .nav.is-open { display: flex; }
+      .menu-btn { display: block; }
+      .crumbs .hide-sm { display: none; }
+      .section { padding: 4.5rem 0; }
+      .steps, .situations, .gallery, .story-grid, .journey, .form-row { grid-template-columns: 1fr; }
+      .step::after, .story::after { display: none !important; }
+      .benefit { gap: 1.1rem; }
+      .benefit:nth-child(2), .benefit:nth-child(3) { margin-left: 1.2rem; }
+      .num { width: 66px; height: 66px; font-size: 1.15rem; }
+      .benefit h3 { font-size: 1.35rem; }
+      .benefit p { font-size: 1.05rem; }
+      .hero-logo { height: 200px; }
+      .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .release-note { border-radius: 22px; }
+      .countdown-unit span { font-size: .68rem; letter-spacing: .04em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-logo { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
     }
   </style>
 </head>
@@ -1083,286 +472,476 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="úPods home">
-        <img class="brand-logo" src="logo.jpg" alt="" />
-        <span class="brand-wordmark">úPods</span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="#problem">Problem</a>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="#top" aria-label="úPods home"><img class="logo" src="assets/logo-upods.png" alt="" /></a>
+        <a href="#top" class="hide-sm">Home</a>
+        <span class="sep hide-sm" aria-hidden="true">›</span>
+        <a href="#top">úPods</a>
+        <span class="sep" aria-hidden="true">›</span>
+        <span class="current" id="crumb-current" aria-current="location">Start</span>
+      </nav>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="site-nav" aria-label="Primary">
         <a href="#how-it-works">How it works</a>
-        <a href="#features">Features</a>
+        <a href="#in-action">See it in action</a>
         <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#signup">Join the waitlist</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
-      <div class="container hero-grid">
-        <div class="hero-copy reveal">
-          <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Emergency power for earbuds that refuse to quit</div>
-          <h1>My earbuds died <span class="accent">mid-call</span>. Not anymore.</h1>
-          <p class="lead">úPods is a hybrid charging cable that powers wireless earbuds directly from your phone through USB-C, while Bluetooth playback continues uninterrupted and the battery drain stays under 1.5%.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#signup">Join the waitlist</a>
-            <a class="btn btn-secondary" href="#how-it-works">Learn more</a>
-          </div>
-          <div class="countdown" aria-label="Countdown to launch">
-            <div class="countdown-label">Launch countdown</div>
-            <div class="countdown-grid" id="countdown" aria-live="polite">
-              <div class="countdown-unit">
-                <strong data-unit="days">00</strong>
-                <span>days</span>
-              </div>
-              <div class="countdown-unit">
-                <strong data-unit="hours">00</strong>
-                <span>hours</span>
-              </div>
-              <div class="countdown-unit">
-                <strong data-unit="minutes">00</strong>
-                <span>minutes</span>
-              </div>
-              <div class="countdown-unit">
-                <strong data-unit="seconds">00</strong>
-                <span>seconds</span>
-              </div>
-            </div>
-          </div>
-          <div class="hero-metrics" aria-label="Key stats">
-            <div class="metric">
-              <strong>0</strong>
-              <span>audio interruption during trickle-charge</span>
-            </div>
-            <div class="metric">
-              <strong>&lt;1.5%</strong>
-              <span>estimated phone battery used</span>
-            </div>
-            <div class="metric">
-              <strong>1 move</strong>
-              <span>magnetic attach with one hand</span>
-            </div>
-          </div>
+    <!-- HERO -->
+    <section class="hero" id="top" data-crumb="Start">
+      <div class="container">
+        <p class="hero-kicker reveal">We are proud to present</p>
+        <img class="hero-logo reveal" src="assets/logo-upods.png" alt="úPods" width="595" height="800" />
+        <h1 class="display reveal">Tired of dying earphones?</h1>
+        <p class="hero-sub reveal">úPods is a cable that charges your wireless earbuds <strong>from your phone, while they stay in your ears</strong>. Your music, call or class just keeps going.</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-dark" href="#how-it-works">See how it works <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn" href="#signup">Join the waitlist</a>
         </div>
 
-        <div class="hero-visual reveal" aria-label="Product photo">
-          <span class="orb one" aria-hidden="true"></span>
-          <span class="orb two" aria-hidden="true"></span>
-          <div class="panel sketch-panel">
-            <div class="panel-badge"><i aria-hidden="true"></i> 3D product concept</div>
-            <div class="illustration">
-              <div class="upods-stage" id="upods-stage">
-                <svg id="upods-fallback" viewBox="0 0 520 410" role="img" aria-label="Concept sketch of a Y-shaped emergency earbud charging cable connected to a phone via USB-C">
-                  <defs>
-                    <radialGradient id="glow"><stop stop-color="#89d8ff" stop-opacity=".38"/><stop offset="1" stop-color="#89d8ff" stop-opacity="0"/></radialGradient>
-                    <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
-                  </defs>
-                  <ellipse cx="260" cy="215" rx="220" ry="180" fill="url(#glow)"/>
-                  <ellipse cx="260" cy="360" rx="130" ry="18" fill="#315375" opacity=".17" filter="url(#soft)"/>
-                  <path class="fallback-cable" d="M260 211 C226 198 174 169 151 118 C136 86 151 58 180 58 C207 58 219 84 207 104" fill="none" stroke="#e64458" stroke-width="6" stroke-linecap="round"/>
-                  <path class="fallback-cable" d="M260 211 C294 198 346 169 369 118 C384 86 369 58 340 58 C313 58 301 84 313 104" fill="none" stroke="#e64458" stroke-width="6" stroke-linecap="round"/>
-                  <path class="fallback-cable" d="M260 211 C259 257 260 305 260 358" fill="none" stroke="#e64458" stroke-width="6" stroke-linecap="round"/>
-                  <circle class="fallback-magnet" cx="207" cy="104" r="5" fill="#263344"/>
-                  <circle class="fallback-contact" cx="207" cy="104" r="2" fill="#d4e2eb"/>
-                  <circle class="fallback-magnet" cx="313" cy="104" r="5" fill="#263344"/>
-                  <circle class="fallback-contact" cx="313" cy="104" r="2" fill="#d4e2eb"/>
-                  <circle cx="260" cy="358" r="11" fill="none" stroke="#d7e8f6" stroke-width="3"/>
-                  <rect x="244" y="358" width="32" height="15" rx="5" fill="#d4e0ea" stroke="#89a0b7" stroke-width="2"/>
-                  <rect x="249" y="373" width="22" height="14" rx="4" fill="#f3f7fb" stroke="#90a4b8" stroke-width="2"/>
-                  <rect x="254" y="383" width="12" height="5" rx="2" fill="#2e4e69"/>
-                  <text x="260" y="402" text-anchor="middle" fill="#d7e8f6" font-family="system-ui,sans-serif" font-size="12">Y-cable emergency charge · concept view</text>
-                </svg>
-                <canvas id="upods-viewer" tabindex="0" aria-label="Interactive 3D concept of úPods wireless earbuds and magnetic charging cable. Drag to rotate."></canvas>
-                <span class="viewer-badge">Drag to rotate</span>
+        <div class="hero-grid">
+          <div class="frame viewer-card reveal">
+            <div class="upods-stage" id="upods-stage">
+              <svg id="upods-fallback" viewBox="0 0 520 410" role="img" aria-label="Drawing of the Y-shaped úPods cable: two magnetic cups at the top and a USB-C plug at the bottom">
+                <path class="fallback-cable" d="M260 211 C226 198 174 169 151 118 C136 86 151 58 180 58 C207 58 219 84 207 104" fill="none" stroke="#c8213a" stroke-width="6" stroke-linecap="round"/>
+                <path class="fallback-cable" d="M260 211 C294 198 346 169 369 118 C384 86 369 58 340 58 C313 58 301 84 313 104" fill="none" stroke="#c8213a" stroke-width="6" stroke-linecap="round"/>
+                <path class="fallback-cable" d="M260 211 C259 257 260 305 260 358" fill="none" stroke="#c8213a" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="207" cy="104" r="6" fill="#263344"/>
+                <circle cx="313" cy="104" r="6" fill="#263344"/>
+                <rect x="244" y="358" width="32" height="15" rx="5" fill="#d4e0ea"/>
+                <rect x="249" y="373" width="22" height="14" rx="4" fill="#f3f7fb"/>
+              </svg>
+              <canvas id="upods-viewer" tabindex="0" aria-label="Interactive 3D model of the úPods cable. Drag to rotate."></canvas>
+              <span class="viewer-badge">Drag to rotate</span>
+            </div>
+            <div class="viewer-controls">
+              <span id="upods-status" aria-live="polite">Pick a colour</span>
+              <div class="colorway-buttons" role="group" aria-label="Choose a cable colour">
+                <button class="colorway-button" type="button" data-colorway="blue" data-color="#3b7fc4" style="--swatch:#3b7fc4" aria-label="Blue cable" title="Blue" aria-pressed="false"></button>
+                <button class="colorway-button" type="button" data-colorway="orange" data-color="#f39a2b" style="--swatch:#f39a2b" aria-label="Orange cable" title="Orange" aria-pressed="false"></button>
+                <button class="colorway-button" type="button" data-colorway="red" data-color="#d9243c" style="--swatch:#d9243c" aria-label="Red cable" title="Red" aria-pressed="true"></button>
+                <button class="colorway-button" type="button" data-colorway="green" data-color="#22a35a" style="--swatch:#22a35a" aria-label="Green cable" title="Green" aria-pressed="false"></button>
+                <button class="colorway-button" type="button" data-colorway="yellow" data-color="#edbd47" style="--swatch:#edbd47" aria-label="Yellow cable" title="Yellow" aria-pressed="false"></button>
+                <button class="colorway-button" type="button" data-colorway="black" data-color="#1d2430" style="--swatch:#1d2430" aria-label="Black cable" title="Black" aria-pressed="false"></button>
+                <button class="colorway-button" type="button" data-colorway="white" data-color="#f3f6fa" style="--swatch:#f3f6fa" aria-label="White cable" title="White" aria-pressed="false"></button>
+                <button class="colorway-button" type="button" data-colorway="pink" data-color="#ff6fc8" style="--swatch:#ff6fc8" aria-label="Pink cable (new)" title="Pink — new" aria-pressed="false"></button>
+                <button class="colorway-button" type="button" data-colorway="purple" data-color="#8b5cf6" style="--swatch:#8b5cf6" aria-label="Purple cable (new)" title="Purple — new" aria-pressed="false"></button>
               </div>
-              <div class="viewer-controls">
-                <span id="upods-status" aria-live="polite">Cable colour</span>
-                <div class="colorways" aria-label="Choose a cable colour">
-                  <span>Colour</span>
-                  <div class="colorway-buttons">
-                    <button class="colorway-button" type="button" data-colorway="coral" data-color="#e64458" style="--swatch:#e64458" aria-label="Coral cable" title="Coral" aria-pressed="true"></button>
-                    <button class="colorway-button" type="button" data-colorway="yellow" data-color="#edbd47" style="--swatch:#edbd47" aria-label="Yellow cable" title="Yellow" aria-pressed="false"></button>
-                    <button class="colorway-button" type="button" data-colorway="green" data-color="#42b58a" style="--swatch:#42b58a" aria-label="Green cable" title="Green" aria-pressed="false"></button>
-                    <button class="colorway-button" type="button" data-colorway="blue" data-color="#3b91d0" style="--swatch:#3b91d0" aria-label="Blue cable" title="Blue" aria-pressed="false"></button>
-                    <button class="colorway-button" type="button" data-colorway="black" data-color="#263344" style="--swatch:#263344" aria-label="Black cable" title="Black" aria-pressed="false"></button>
-                    <button class="colorway-button" type="button" data-colorway="white" data-color="#f3f6fa" style="--swatch:#f3f6fa" aria-label="White cable" title="White" aria-pressed="false"></button>
-                  </div>
-                </div>
+            </div>
+          </div>
+
+          <div class="save-date">
+            <div class="countdown-card reveal" aria-label="Countdown to launch">
+              <h2 class="display">Save the date</h2>
+              <div class="countdown-grid" id="countdown">
+                <div class="countdown-unit"><strong data-unit="days">00</strong><span>Days</span></div>
+                <div class="countdown-unit"><strong data-unit="hours">00</strong><span>Hours</span></div>
+                <div class="countdown-unit"><strong data-unit="minutes">00</strong><span>Minutes</span></div>
+                <div class="countdown-unit"><strong data-unit="seconds">00</strong><span>Seconds</span></div>
               </div>
-              
-              <a class="reference-link" href="All%20types%20of%20AirPods.png" target="_blank" rel="noopener">Open the uploaded concept sheet</a>
+            </div>
+            <div class="frame mini-card reveal">
+              <strong>Nine colours to choose from</strong>
+              <p>Tap a dot to try one on the model. You asked for more colour, so we added <span class="new-tag">new</span> pink and purple.</p>
+            </div>
+            <div class="frame mini-card reveal">
+              <strong>Works with what you already carry</strong>
+              <p>Phone, charger or power bank: anything with a USB-C port can top up your earbuds.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section reveal" id="problem">
+    <!-- BENEFITS -->
+    <section class="section" id="why" data-crumb="Why úPods">
       <div class="container">
-        <div class="section-heading">
-          <h2>The problem is not bad earbuds. It is bad timing.</h2>
-          <p>People who wear earbuds all day know the exact kind of frustration that only appears when the meeting starts, the train pulls out, or the last mile of a run begins.</p>
-        </div>
-        <div class="problem-list">
-          <article class="problem-item">
-            <div class="problem-icon" aria-hidden="true">1</div>
-            <div>
-              <strong>They die at the worst possible moment.</strong>
-              <span>A call is in progress, your playlist is moving, and suddenly the battery warning becomes the main character.</span>
-            </div>
-          </article>
-          <article class="problem-item">
-            <div class="problem-icon" aria-hidden="true">2</div>
-            <div>
-              <strong>There is no fast, graceful backup.</strong>
-              <span>Charging cases help later, not now. Swapping devices or waiting on a case is the opposite of instant relief.</span>
-            </div>
-          </article>
-          <article class="problem-item">
-            <div class="problem-icon" aria-hidden="true">3</div>
-            <div>
-              <strong>Buying a second pair is a workaround, not a solution.</strong>
-              <span>A spare set is expensive, easy to forget, and still leaves you with a dead pair exactly when you need it.</span>
-            </div>
-          </article>
-          <article class="problem-item">
-            <div class="problem-icon" aria-hidden="true">4</div>
-            <div>
-              <strong>Most charging options break the experience.</strong>
-              <span>To recharge, you usually have to stop listening, pocket the buds, and interrupt the thing you were doing.</span>
-            </div>
-          </article>
+        <h2 class="display section-title reveal">Why úPods?</h2>
+        <div class="why-stage reveal">
+          <span class="why-arc" aria-hidden="true"></span>
+          <div class="why-photo">
+            <img src="assets/holding-cable.png" alt="A member of the úPods team holding the braided prototype cable with an earbud snapped into it" width="482" height="548" loading="lazy" />
+          </div>
+          <ol class="benefits-list">
+            <li class="benefit">
+              <span class="num" aria-hidden="true">01</span>
+              <div><h3>No interruption during activities</h3></div>
+            </li>
+            <li class="benefit">
+              <span class="num" aria-hidden="true">02</span>
+              <div><h3>Direct charging · USB-C</h3><p>Charge your earphones directly from your phone.</p></div>
+            </li>
+            <li class="benefit">
+              <span class="num" aria-hidden="true">03</span>
+              <div><h3>Magnetic snap-on</h3></div>
+            </li>
+            <li class="benefit">
+              <span class="num" aria-hidden="true">04</span>
+              <div><h3>No second battery to charge</h3><p>Convert wireless earbuds into wired ones whenever you desire.</p></div>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <section class="section reveal" id="how-it-works">
+    <!-- PROBLEM -->
+    <section class="section" id="problem" data-crumb="The problem">
       <div class="container">
-        <div class="section-heading">
-          <h2>How úPods works</h2>
-          <p>A braided cable keeps it ready at all times. The magnetic cradles snap onto the earbuds and trickle-charge them while your phone keeps streaming audio.</p>
+        <h2 class="display section-title reveal">The problem</h2>
+        <div class="problem-grid">
+          <div class="photo-lav reveal">
+            <img src="assets/problem.jpg" alt="Student at a laptop holding up a dead earbud, with a speech bubble saying: Oh no! My earbuds are dead!" width="1346" height="1184" loading="lazy" />
+          </div>
+          <div class="problem-copy reveal">
+            <p>Wireless earbuds always seem to die at the worst moment: mid-call, mid-lecture, halfway through the commute.</p>
+            <p>Right now you have two options. Take them out and wait for the case to charge them, or carry a pair of wired earphones as backup.</p>
+            <p class="big-q">We asked: <span class="accent-italic">why choose?</span></p>
+            <div class="stat-row">
+              <div class="stat"><strong>78%</strong><span>of people we surveyed run out of battery at a bad time at least once a week</span></div>
+              <div class="stat"><strong>Over half</strong><span>said not having to wait for a recharge is why they would buy úPods</span></div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how-it-works" data-crumb="How it works">
+      <div class="container">
+        <h2 class="display section-title reveal">How it works</h2>
+        <p class="section-lead reveal">Four steps, about five seconds, zero tools. Your earbuds stay connected to your phone the whole time. The cable only gives them power.</p>
+
         <div class="steps">
-          <article class="step">
-            <div class="step-number">01</div>
-            <h3>Plug the USB-C end into your phone.</h3>
-            <p>The cable starts drawing a tiny amount of power from the phone, with a design tuned for emergency top-ups instead of heavy drain.</p>
+          <article class="step reveal">
+            <span class="num" aria-hidden="true">01</span>
+            <div class="step-art" aria-hidden="true">
+              <svg viewBox="0 0 140 150" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="42" y="62" width="56" height="84" rx="10"/>
+                <line x1="62" y1="70" x2="78" y2="70"/>
+                <path d="M70 62 V42" />
+                <rect x="62" y="30" width="16" height="14" rx="3" fill="#e1f0fb"/>
+                <path d="M70 30 C70 14 90 8 104 10" stroke="#c8213a" stroke-width="5"/>
+                <path d="M24 92 l8 -12 l-2 10 l8 -2 l-8 12 l2 -10z" fill="#f5c400" stroke="#f5c400" stroke-width="2"/>
+                <path d="M110 112 l8 -12 l-2 10 l8 -2 l-8 12 l2 -10z" fill="#f5c400" stroke="#f5c400" stroke-width="2"/>
+              </svg>
+            </div>
+            <h3>Plug it in</h3>
+            <p>Put the USB-C end into your phone. A charger or power bank works too.</p>
           </article>
-          <article class="step">
-            <div class="step-number">02</div>
-            <h3>Let the magnetic cradles find the earbuds.</h3>
-            <p>Each branch ends in a compact magnetic dock that aligns with the bottom of the earbud stem in one smooth motion.</p>
+
+          <article class="step reveal">
+            <span class="num" aria-hidden="true">02</span>
+            <div class="step-art" aria-hidden="true">
+              <svg viewBox="0 0 140 150" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="62" cy="30" rx="24" ry="20" fill="#fff"/>
+                <circle cx="56" cy="26" r="4"/>
+                <path d="M68 46 L72 92" /><path d="M56 46 L60 92"/>
+                <path d="M58 92 H74"/>
+                <path d="M52 112 h28 v10 a14 14 0 0 1 -28 0z" fill="#c8213a" stroke="#c8213a"/>
+                <path d="M66 136 V150" stroke="#c8213a" stroke-width="5"/>
+                <path d="M96 84 q10 12 0 24" stroke="#3a7bf0"/>
+                <path d="M106 78 q16 18 0 36" stroke="#3a7bf0"/>
+                <path d="M36 84 q-10 12 0 24" stroke="#3a7bf0"/>
+              </svg>
+            </div>
+            <h3>Snap them on</h3>
+            <p>Hold each earbud's tip near its little cup. Magnets pull it into place. Left and right, done.</p>
           </article>
-          <article class="step">
-            <div class="step-number">03</div>
-            <h3>Trickle-charge through the contact points.</h3>
-            <p>The cradle mirrors the charging-case contacts, giving the earbuds just enough power to recover without drama.</p>
+
+          <article class="step reveal">
+            <span class="num" aria-hidden="true">03</span>
+            <div class="step-art" aria-hidden="true">
+              <svg viewBox="0 0 140 150" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M58 10 L62 70 M74 10 L78 70" />
+                <path d="M48 66 h40 v18 a20 20 0 0 1 -40 0z" fill="#c8213a" stroke="#c8213a"/>
+                <rect x="88" y="74" width="10" height="16" rx="3" fill="#0b0b0b"/>
+                <path d="M68 104 V146" stroke="#c8213a" stroke-width="5"/>
+                <rect x="24" y="22" width="24" height="20" rx="4"/>
+                <path d="M29 22 v-6 a7 7 0 0 1 14 0 v6"/>
+                <path d="M104 56 l10 -8 M106 66 l14 0 M104 76 l10 8" stroke="#3a7bf0"/>
+              </svg>
+            </div>
+            <h3>It locks</h3>
+            <p>A small safety lock holds them, so nothing falls off while you walk, run or nod along.</p>
           </article>
-          <article class="step">
-            <div class="step-number">04</div>
-            <h3>Keep listening without interruption.</h3>
-            <p>Bluetooth playback stays active the entire time, so the music, call, or podcast keeps going while the battery climbs.</p>
+
+          <article class="step reveal">
+            <span class="num" aria-hidden="true">04</span>
+            <div class="step-art" aria-hidden="true">
+              <svg viewBox="0 0 140 150" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="34" y="70" width="64" height="34" rx="7"/>
+                <rect x="98" y="80" width="7" height="14" rx="2" fill="#0b0b0b"/>
+                <rect x="40" y="76" width="16" height="22" rx="2" fill="#22a35a" stroke="none"/>
+                <rect x="58" y="76" width="16" height="22" rx="2" fill="#22a35a" stroke="none"/>
+                <rect x="76" y="76" width="16" height="22" rx="2" fill="#bfe3f4" stroke="none"/>
+                <path d="M40 40 V18 l18 -4 v22"/><circle cx="35" cy="40" r="5" fill="#0b0b0b"/><circle cx="53" cy="36" r="5" fill="#0b0b0b"/>
+                <path d="M92 30 V12 l14 -3 v17"/><circle cx="88" cy="30" r="4" fill="#0b0b0b"/><circle cx="102" cy="26" r="4" fill="#0b0b0b"/>
+                <path d="M20 130 q25 -14 50 0 t50 0" stroke="#c8213a" stroke-width="5"/>
+              </svg>
+            </div>
+            <h3>Keep listening</h3>
+            <p>Music, podcast or call carries on as normal while the battery climbs back up.</p>
           </article>
         </div>
+
+        <p class="release-note reveal"><strong>Done charging?</strong> Press the side button, the lock lets go, and your earbuds are wireless again.</p>
       </div>
     </section>
 
-    <section class="section reveal" id="features">
+    <!-- STORYBOARD -->
+    <section class="section" id="in-action" data-crumb="See it in action">
       <div class="container">
-        <div class="section-heading">
-          <h2>Key features built for all-day wear</h2>
-          <p>úPods is designed like wearable emergency infrastructure: simple, visible, always nearby, and fast enough to matter in the moment.</p>
-        </div>
-        <div class="feature-layout">
-          <article class="feature-spot">
-            <div>
-              <strong>Audio keeps playing.</strong>
-              <p>No pause, no reseating, no frantic swapping. The charging path is separate from the listening experience, so your audio stays live.</p>
-            </div>
-            <div class="helper">Designed for calls, commutes, workouts, and back-to-back listening sessions.</div>
-          </article>
-          <div class="feature-list">
-            <article class="feature-card">
-              <div class="label">Power efficiency</div>
-              <h3>Under 1.5% phone battery usage</h3>
-              <p>Built for tiny top-ups, not full recharges. That makes the system practical as a rescue tool when your earbuds run flat unexpectedly.</p>
-            </article>
-            <article class="feature-card">
-              <div class="label">Attachment</div>
-              <h3>Magnetic one-handed snap-on</h3>
-              <p>Bring the cradle close and let the magnets do the alignment. It is fast, repeatable, and usable without taking your attention away from the moment.</p>
-            </article>
-            <article class="feature-card">
-              <div class="label">Form factor</div>
-              <h3>Braided emergency cable</h3>
-              <p>Kept close at hand, the cable stays ready without getting lost in a pocket or bag. It feels more like wearable gear than a spare charger.</p>
-            </article>
-            <article class="feature-card">
-              <div class="label">Compatibility</div>
-              <h3>Built around AirPods-style stems</h3>
-              <p>The dock mirrors the charging contacts from the case, targeting the most common wireless earbud shape with stem-mounted contact geometry.</p>
-            </article>
+        <h2 class="display section-title reveal">See it in action</h2>
+        <p class="section-lead reveal">A normal day in class, and how úPods saved it.</p>
+        <div class="frame storyboard reveal">
+          <p class="storyboard-label" aria-hidden="true">STORYBOARD</p>
+          <div class="story-grid">
+            <figure class="story">
+              <div class="story-img"><img src="assets/story-1.jpg" alt="Student in an online class, wearing wireless earbuds" loading="lazy" /></div>
+              <figcaption><b>1.</b> In the middle of an online class.</figcaption>
+            </figure>
+            <figure class="story">
+              <div class="story-img"><img src="assets/story-2.jpg" alt="Student holding a dead earbud: Oh no! My earphones are dead!" loading="lazy" /></div>
+              <figcaption><b>2.</b> The battery dies. Of course it does.</figcaption>
+            </figure>
+            <figure class="story">
+              <div class="story-img"><img src="assets/story-3.jpg" alt="Student pulls out the úPods cable: Good thing I have my úPods!" loading="lazy" /></div>
+              <figcaption><b>3.</b> Good thing the úPods cable is in the bag.</figcaption>
+            </figure>
+            <figure class="story">
+              <div class="story-img"><img src="assets/story-4.jpg" alt="Earbud being inserted into the cable: I will simply insert my earphones into the socket" loading="lazy" /></div>
+              <figcaption><b>4.</b> Plug into the laptop, snap the earbuds in.</figcaption>
+            </figure>
+            <figure class="story">
+              <div class="story-img"><img src="assets/story-5.jpg" alt="Student wearing the earbuds on the cable: Now I can continue my class uninterrupted" loading="lazy" /></div>
+              <figcaption><b>5.</b> Earbuds back in. The class continues.</figcaption>
+            </figure>
+            <figure class="story">
+              <div class="story-img"><img src="assets/story-6.jpg" alt="Student giving two thumbs up: Perfection" loading="lazy" /></div>
+              <figcaption><b>6.</b> ✨ Perfection ✨</figcaption>
+            </figure>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section reveal" id="who-it-is-for">
+    <!-- ANATOMY -->
+    <section class="section" id="the-cable" data-crumb="The cable">
       <div class="container">
-        <div class="section-heading">
-          <h2>Who it is for</h2>
-          <p>Any person who lives in earbuds from morning to night and does not want a dead battery to own their schedule.</p>
-        </div>
-        <div class="audience-grid">
-          <article class="persona">
-            <h3>Students between classes</h3>
-            <p>Listen to lectures, podcasts, and playlists all day. úPods is the kind of backup that fits in the gap between two lectures, not after them.</p>
-          </article>
-          <article class="persona">
-            <h3>Commuters and frequent travelers</h3>
-            <p>Train rides, airports, buses, and long walks are easier when your earbuds can recover before the next stop or connection.</p>
-          </article>
-          <article class="persona">
-            <h3>Athletes and runners</h3>
-            <p>For long sessions and repeat routes, a quick top-up mid-day means the soundtrack stays with you instead of cutting out early.</p>
-          </article>
+        <h2 class="display section-title reveal">The cable, simply</h2>
+        <p class="section-lead reveal">No battery inside, no app, no pairing. Just a smart cable with three parts.</p>
+        <div class="anatomy-grid">
+          <div class="frame anatomy-figure reveal">
+            <svg viewBox="0 0 420 460" role="img" aria-label="Drawing of the úPods cable: A magnetic cups at the top, B the split in the middle, C the USB-C plug at the bottom">
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M110 70 C110 160 150 210 205 250" stroke="#c8213a" stroke-width="7"/>
+                <path d="M310 70 C310 160 270 210 215 250" stroke="#c8213a" stroke-width="7"/>
+                <path d="M210 250 C210 300 210 340 210 382" stroke="#c8213a" stroke-width="8"/>
+                <path d="M110 70 C110 160 150 210 205 250" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 7" opacity=".7"/>
+                <path d="M310 70 C310 160 270 210 215 250" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 7" opacity=".7"/>
+                <path d="M210 250 V382" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 7" opacity=".7"/>
+              </g>
+              <!-- cups -->
+              <path d="M92 42 h36 v18 a18 18 0 0 1 -36 0z" fill="#c8213a"/>
+              <path d="M292 42 h36 v18 a18 18 0 0 1 -36 0z" fill="#c8213a"/>
+              <rect x="128" y="50" width="8" height="13" rx="2" fill="#0b0b0b"/>
+              <rect x="284" y="50" width="8" height="13" rx="2" fill="#0b0b0b"/>
+              <!-- split -->
+              <rect x="196" y="238" width="28" height="30" rx="8" fill="#1d2430"/>
+              <!-- plug -->
+              <rect x="192" y="380" width="36" height="34" rx="8" fill="#1d2430"/>
+              <rect x="198" y="414" width="24" height="18" rx="5" fill="#d4dde6" stroke="#8a98a6" stroke-width="2"/>
+              <!-- labels -->
+              <g font-family="Archivo, Arial Black, sans-serif" font-weight="800" font-size="18">
+                <circle cx="56" cy="52" r="20" fill="#e1f0fb" stroke="#0b0b0b" stroke-width="2"/><text x="56" y="58" text-anchor="middle">A</text>
+                <circle cx="364" cy="52" r="20" fill="#e1f0fb" stroke="#0b0b0b" stroke-width="2"/><text x="364" y="58" text-anchor="middle">A</text>
+                <circle cx="270" cy="253" r="20" fill="#e1f0fb" stroke="#0b0b0b" stroke-width="2"/><text x="270" y="259" text-anchor="middle">B</text>
+                <circle cx="274" cy="410" r="20" fill="#e1f0fb" stroke="#0b0b0b" stroke-width="2"/><text x="274" y="416" text-anchor="middle">C</text>
+              </g>
+              <g stroke="#0b0b0b" stroke-width="1.5" stroke-dasharray="3 4">
+                <line x1="76" y1="52" x2="90" y2="52"/><line x1="344" y1="52" x2="330" y2="52"/>
+                <line x1="250" y1="253" x2="226" y2="253"/><line x1="254" y1="410" x2="230" y2="406"/>
+              </g>
+            </svg>
+          </div>
+          <ul class="parts reveal">
+            <li class="part">
+              <span class="tag" aria-hidden="true">A</span>
+              <div><h3>Two magnetic cups</h3><p>Each earbud's tip sits in a cup, the same spot that touches the charging case. Magnets line it up and a safety lock keeps it there. The side button releases it.</p></div>
+            </li>
+            <li class="part">
+              <span class="tag" aria-hidden="true">B</span>
+              <div><h3>A soft braided cable</h3><p>Splits for left and right and hangs around your neck like normal earphones. The braid makes it tough and helps stop tangles.</p></div>
+            </li>
+            <li class="part">
+              <span class="tag" aria-hidden="true">C</span>
+              <div><h3>One USB-C plug</h3><p>Fits phones, laptops, chargers and power banks. Plug in wherever there's power and your earbuds start filling up.</p></div>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="section reveal" id="faq">
+    <!-- SITUATIONS -->
+    <section class="section" id="situations" data-crumb="Every situation">
       <div class="container">
-        <div class="section-heading">
-          <h2>FAQ</h2>
-          <p>Quick answers to the questions people usually ask first.</p>
+        <h2 class="display section-title reveal">Made for every situation</h2>
+        <div class="situations">
+          <article class="situation reveal">
+            <div class="pic" aria-hidden="true">
+              <svg viewBox="0 0 120 80" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="22" y="8" width="76" height="54" rx="14"/><rect x="32" y="18" width="24" height="18" rx="3" fill="#e1f0fb"/><rect x="64" y="18" width="24" height="18" rx="3" fill="#e1f0fb"/>
+                <circle cx="40" cy="50" r="4" fill="#f5c400" stroke="none"/><circle cx="80" cy="50" r="4" fill="#f5c400" stroke="none"/>
+                <path d="M34 62 l-10 14 M86 62 l10 14 M10 76 h100"/>
+              </svg>
+            </div>
+            <hr />
+            <h3>Public transport</h3>
+            <p>Keep listening the whole way, even on the long trips.</p>
+          </article>
+          <article class="situation reveal">
+            <div class="pic" aria-hidden="true">
+              <svg viewBox="0 0 120 80" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="28" y="10" width="64" height="44" rx="5"/><rect x="34" y="16" width="52" height="32" rx="2" fill="#e1f0fb"/>
+                <path d="M16 62 h88 l-6 8 H22z"/>
+                <path d="M60 54 C60 64 70 64 74 56" stroke="#c8213a" stroke-width="4"/>
+              </svg>
+            </div>
+            <hr />
+            <h3>Work sessions</h3>
+            <p>Stay on long calls and back-to-back meetings.</p>
+          </article>
+          <article class="situation reveal">
+            <div class="pic" aria-hidden="true">
+              <svg viewBox="0 0 120 80" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="66" cy="12" r="7"/>
+                <path d="M62 22 L54 46 L70 52 L66 74 M54 46 L40 70 M60 30 L44 34 M60 30 L78 40"/>
+                <path d="M68 20 C80 30 82 44 86 56" stroke="#c8213a" stroke-width="3.5"/>
+                <rect x="84" y="54" width="10" height="16" rx="2" fill="#e1f0fb"/>
+                <path d="M14 74 h30 M84 74 h24" stroke="#9a9a9a"/>
+              </svg>
+            </div>
+            <hr />
+            <h3>On the move</h3>
+            <p>Your favourite playlist lasts the whole workout.</p>
+          </article>
+          <article class="situation reveal">
+            <div class="pic" aria-hidden="true">
+              <svg viewBox="0 0 120 80" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 46 v-16 a8 8 0 0 1 16 0 v8 h60 v-8 a8 8 0 0 1 16 0 v16"/>
+                <rect x="14" y="44" width="92" height="18" rx="6" fill="#e1f0fb"/>
+                <path d="M22 62 v10 M98 62 v10"/>
+                <path d="M30 30 V16 a6 6 0 0 1 6 -6 h48 a6 6 0 0 1 6 6 v14"/>
+                <path d="M50 26 l6 -6 l6 6 l6 -6" stroke="#3a7bf0"/>
+              </svg>
+            </div>
+            <hr />
+            <h3>At home</h3>
+            <p>Cook, clean or just relax without thinking about battery.</p>
+          </article>
         </div>
-        <div class="faq-grid">
-          <article class="faq-item">
-            <h3>Does it work with all wireless earbuds?</h3>
-            <p>It is designed for AirPods-style earbuds with stem-mounted contact points. Broader compatibility would depend on how closely the earbud shape matches the contact geometry.</p>
-          </article>
-          <article class="faq-item">
-            <h3>Will it stop the music while charging?</h3>
-            <p>No. The core idea is zero interruption: Bluetooth audio stays connected while the cable trickle-charges the earbuds through the magnetic dock.</p>
-          </article>
-          <article class="faq-item">
-            <h3>How much battery does it use from the phone?</h3>
-            <p>The system is designed to consume under 1.5% of phone battery for an emergency charge session, so it behaves more like a rescue line than a full power bank.</p>
-          </article>
-          <article class="faq-item">
-            <h3>Is this meant to replace the charging case?</h3>
-            <p>No. It is an emergency, in-the-moment solution for keeping earbuds alive while you keep moving, talking, or listening.</p>
-          </article>
+        <p class="situations-note reveal">Made for people who travel a lot, sit in long calls, study, or live an active, sporty life.</p>
+      </div>
+    </section>
+
+    <!-- REAL LIFE -->
+    <section class="section" id="real-life" data-crumb="In real life">
+      <div class="container">
+        <h2 class="display section-title reveal">Pictures with product</h2>
+        <p class="section-lead reveal">Our real prototype, worn by us around town.</p>
+        <div class="gallery">
+          <figure class="reveal"><img src="assets/life-snap.jpg" alt="Showing how the earbud tip slots into the end of the red braided cable" width="700" height="932" loading="lazy" /><figcaption>Snap it in</figcaption></figure>
+          <figure class="reveal"><img src="assets/life-insert.jpg" alt="Putting an earbud back in the ear while the cable charges it from the phone in her pocket" width="700" height="932" loading="lazy" /><figcaption>Back in your ear</figcaption></figure>
+          <figure class="reveal"><img src="assets/life-relax.jpg" alt="Enjoying music in the sun with the úPods cable around her neck" width="700" height="932" loading="lazy" /><figcaption>Keep listening</figcaption></figure>
+          <figure class="reveal"><img src="assets/life-call.jpg" alt="Video call on the phone while sitting by a fountain, earbuds charging on the cable" width="700" height="932" loading="lazy" /><figcaption>On a call</figcaption></figure>
+          <figure class="reveal"><img src="assets/life-run.jpg" alt="Jogging through a park with phone in hand and the cable connected" width="700" height="932" loading="lazy" /><figcaption>On a run</figcaption></figure>
+          <figure class="reveal"><img src="assets/life-walk.jpg" alt="Walking in a jacket with the cable running from the ears to the pocket" width="700" height="932" loading="lazy" /><figcaption>On a walk</figcaption></figure>
         </div>
       </div>
     </section>
 
-    <section class="section reveal" id="signup">
+    <!-- JOURNEY -->
+    <section class="section" id="our-story" data-crumb="Our story">
+      <div class="container">
+        <h2 class="display section-title reveal">From sketch to product</h2>
+        <p class="section-lead reveal">It started as a drawing and a question: why can't earbuds charge while you wear them?</p>
+        <div class="frame sketch-card reveal">
+          <img src="foto.jpeg" alt="Hand-drawn product sketches: earbuds, the Y-shaped cable, magnetic charging cup, charging from phone, charger or power bank, and colourways" loading="lazy" />
+          <p>Our first sketches: one cable for all kinds of AirPods, charged from your phone, charger or power bank.</p>
+        </div>
+        <div class="journey" style="margin-top: 2.4rem;">
+          <figure class="reveal">
+            <div class="label">From this</div>
+            <div class="frame"><img src="assets/proto-first.jpg" alt="First prototype: a hand-braided red cord with small metal contacts" loading="lazy" /></div>
+            <figcaption>The first hand-braided prototype.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <div class="label">To</div>
+            <div class="frame"><img src="assets/proto-middle.jpg" alt="Heat-shrink tubing and a lighter on a desk" loading="lazy" /></div>
+            <figcaption>A lot of heat-shrink tubing.</figcaption>
+          </figure>
+          <figure class="reveal">
+            <div class="label">This</div>
+            <div class="frame"><img src="assets/proto-latest.jpg" alt="Latest prototype: red braided cable with two earbuds attached" loading="lazy" /></div>
+            <figcaption>The latest, much stronger prototype.</figcaption>
+          </figure>
+        </div>
+        <p class="display journey-foot reveal">In just four months</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" data-crumb="FAQ">
+      <div class="container">
+        <h2 class="display section-title reveal">Questions?</h2>
+        <div class="faq reveal">
+          <details open>
+            <summary>Do I have to take my earbuds out to charge them?</summary>
+            <p>Only for a second. Pop each one out, snap it into its cup on the cable, and put it straight back in your ear. From then on they charge while you listen.</p>
+          </details>
+          <details>
+            <summary>Does the sound go through the cable?</summary>
+            <p>No. Your earbuds stay connected to your phone by Bluetooth exactly like before. The cable only brings power, so nothing changes about how you listen.</p>
+          </details>
+          <details>
+            <summary>Which earbuds does it work with?</summary>
+            <p>úPods is designed for AirPods-style earbuds, the ones with a stem that sits in the charging case. We want it to fit all kinds of AirPods.</p>
+          </details>
+          <details>
+            <summary>What can I plug it into?</summary>
+            <p>Anything with a USB-C port: your phone, a laptop, a wall charger or a power bank.</p>
+          </details>
+          <details>
+            <summary>Will the earbuds fall out of the cable?</summary>
+            <p>No. Magnets pull them in and a small safety lock holds them. To let go, press the button on the side of the cup.</p>
+          </details>
+          <details>
+            <summary>Does it need charging itself?</summary>
+            <p>No. There's no battery inside úPods. That means one less thing to keep charged, and nothing to forget.</p>
+          </details>
+          <details>
+            <summary>Does it replace my charging case?</summary>
+            <p>No, it's your rescue plan. Keep using the case at home, and grab úPods when the battery dies at the wrong moment.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- WAITLIST -->
+    <section class="section" id="signup" data-crumb="Waitlist">
       <div class="container signup">
-        <div class="signup-copy">
-          <h2>Be first when úPods is ready.</h2>
-          <p>Join the mailing list for launch updates, compatibility notes, and early design previews. This waitlist uses Google Forms so submissions can be collected without a paid backend.</p>
+        <div class="frame signup-copy reveal">
+          <h2 class="display">Be the first to get úPods</h2>
+          <img class="signup-logo" src="assets/logo-upods.png" alt="" loading="lazy" />
+          <p style="max-width: 34ch">Join the waitlist and we'll let you know the moment úPods launches, plus early looks at the final colours.</p>
         </div>
-        <div class="form-card">
+        <div class="frame form-card reveal">
           <form id="waitlist-form">
             <div class="form-row">
               <div>
@@ -1375,12 +954,27 @@
               </div>
             </div>
             <div>
-              <label for="message">What would you use úPods for?</label>
-              <textarea id="message" name="message" placeholder="Back-to-back calls, commuting, long runs, lectures..."></textarea>
+              <label for="message">When would you use úPods?</label>
+              <textarea id="message" name="message" placeholder="Long calls, commuting, workouts, lectures..."></textarea>
             </div>
-            <button class="btn btn-primary" type="submit">Join the waitlist</button>
-            <p class="helper" id="waitlist-status" aria-live="polite">Set the Google Form configuration in the script to enable real waitlist submissions.</p>
+            <div><button class="btn btn-dark" type="submit">Join the waitlist <span class="arrow" aria-hidden="true">→</span></button></div>
+            <p class="helper" id="waitlist-status" aria-live="polite">No spam. Just one email when we launch.</p>
           </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="section" id="team" data-crumb="The team">
+      <div class="container">
+        <img class="reveal" src="assets/logo-upods.png" alt="" loading="lazy" style="height: 120px; width: auto; margin: 0 auto 1.4rem;" />
+        <h2 class="display section-title reveal">Made by</h2>
+        <div class="team">
+          <div class="member reveal"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 10 C30 50 50 60 60 80 C70 60 90 50 90 10" fill="none" stroke="#d9243c" stroke-width="6" stroke-linecap="round"/><path d="M60 80 V90" stroke="#d9243c" stroke-width="6"/></svg><span>Tereza<br />Hovádková</span></div>
+          <div class="member reveal"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 10 C30 50 50 60 60 80 C70 60 90 50 90 10" fill="none" stroke="#22a35a" stroke-width="6" stroke-linecap="round"/><path d="M60 80 V90" stroke="#22a35a" stroke-width="6"/></svg><span>Vojtěch<br />Stríž</span></div>
+          <div class="member reveal"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 10 C30 50 50 60 60 80 C70 60 90 50 90 10" fill="none" stroke="#f39a2b" stroke-width="6" stroke-linecap="round"/><path d="M60 80 V90" stroke="#f39a2b" stroke-width="6"/></svg><span>Eliška<br />Trollerová</span></div>
+          <div class="member reveal"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 10 C30 50 50 60 60 80 C70 60 90 50 90 10" fill="none" stroke="#3b7fc4" stroke-width="6" stroke-linecap="round"/><path d="M60 80 V90" stroke="#3b7fc4" stroke-width="6"/></svg><span>Dominika<br />Dávidiková</span></div>
+          <div class="member reveal"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 10 C30 50 50 60 60 80 C70 60 90 50 90 10" fill="none" stroke="#1d2430" stroke-width="6" stroke-linecap="round"/><path d="M60 80 V90" stroke="#1d2430" stroke-width="6"/></svg><span>Kryštof<br />Křížek</span></div>
         </div>
       </div>
     </section>
@@ -1388,22 +982,16 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>
-        <strong class="footer-brand"><img src="logo.jpg" alt="" /> úPods</strong>
-        <div>Hybrid emergency charging cable for wireless earbuds.</div>
-      </div>
-      <div class="footer-links" aria-label="Footer links">
-        <a href="mailto:hello@upods.example">hello@upods.example</a>
-        <a href="#signup">Mailing list</a>
-      </div>
+      <div class="footer-brand"><img src="assets/logo-upods.png" alt="úPods" /> Charge while you listen.</div>
+      <a class="next-link" href="#top">Back to top <span class="btn" style="padding:0;width:2.6rem;height:2.6rem;justify-content:center;border-width:1.5px" aria-hidden="true">↑</span></a>
     </div>
   </footer>
 
   <script>
+    // Reveal on scroll
     const revealItems = document.querySelectorAll('.reveal');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduceMotion) {
+    if (reduceMotion || !('IntersectionObserver' in window)) {
       revealItems.forEach((item) => item.classList.add('is-visible'));
     } else {
       const observer = new IntersectionObserver((entries) => {
@@ -1413,19 +1001,36 @@
             observer.unobserve(entry.target);
           }
         });
-      }, {
-        threshold: 0.16,
-        rootMargin: '0px 0px -6% 0px'
-      });
-
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
       revealItems.forEach((item) => observer.observe(item));
     }
 
-    // Configure these Google Forms values to enable real waitlist submissions.
-    // actionUrl example:
-    // https://docs.google.com/forms/d/e/FORM_ID/formResponse
-    // entry IDs example: entry.123456789
-const WAITLIST_GOOGLE_FORM = {
+    // Breadcrumb follows the section you're reading, like the slides
+    const crumb = document.querySelector('#crumb-current');
+    const crumbSections = document.querySelectorAll('[data-crumb]');
+    const crumbObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) crumb.textContent = entry.target.dataset.crumb;
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    crumbSections.forEach((section) => crumbObserver.observe(section));
+
+    // Mobile menu
+    const menuBtn = document.querySelector('.menu-btn');
+    const siteNav = document.querySelector('#site-nav');
+    menuBtn.addEventListener('click', () => {
+      const open = siteNav.classList.toggle('is-open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+    siteNav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        siteNav.classList.remove('is-open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Waitlist → Google Forms
+    const WAITLIST_GOOGLE_FORM = {
       actionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSe_uZEnM_Ts9hF6Prz_JPqEflKOP0BjGjbwtYRfT9QpPt1RXQ/formResponse',
       entries: {
         name: 'entry.1627887878',
@@ -1437,38 +1042,29 @@ const WAITLIST_GOOGLE_FORM = {
     const form = document.querySelector('#waitlist-form');
     const waitlistStatus = document.querySelector('#waitlist-status');
     const submitButton = form.querySelector('button[type="submit"]');
-    const submitLabel = submitButton.textContent;
-    const isWaitlistConfigured = Boolean(
-      WAITLIST_GOOGLE_FORM.actionUrl &&
-      WAITLIST_GOOGLE_FORM.entries.name &&
-      WAITLIST_GOOGLE_FORM.entries.email &&
-      WAITLIST_GOOGLE_FORM.entries.message
-    );
-
-    if (!isWaitlistConfigured) {
-      waitlistStatus.classList.add('is-error');
-      waitlistStatus.textContent = 'Waitlist is not connected yet. Add Google Form action URL and entry IDs in the script config.';
-    }
+    const submitLabel = submitButton.innerHTML;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!isWaitlistConfigured) {
+      const fields = new FormData(form);
+      const email = String(fields.get('email') || '').trim();
+      if (!email || !form.email.checkValidity()) {
         waitlistStatus.classList.add('is-error');
         waitlistStatus.classList.remove('is-success');
-        waitlistStatus.textContent = 'Submission unavailable: Google Form configuration is missing.';
+        waitlistStatus.textContent = 'Please enter a valid email address.';
+        form.email.focus();
         return;
       }
 
       submitButton.disabled = true;
-      submitButton.textContent = 'Submitting...';
+      submitButton.textContent = 'Sending...';
       form.setAttribute('aria-busy', 'true');
       waitlistStatus.classList.remove('is-error', 'is-success');
-      waitlistStatus.textContent = 'Sending your waitlist request...';
+      waitlistStatus.textContent = 'Adding you to the waitlist...';
 
-      const fields = new FormData(form);
       const payload = new URLSearchParams();
       payload.append(WAITLIST_GOOGLE_FORM.entries.name, String(fields.get('name') || ''));
-      payload.append(WAITLIST_GOOGLE_FORM.entries.email, String(fields.get('email') || ''));
+      payload.append(WAITLIST_GOOGLE_FORM.entries.email, email);
       payload.append(WAITLIST_GOOGLE_FORM.entries.message, String(fields.get('message') || ''));
 
       try {
@@ -1479,46 +1075,37 @@ const WAITLIST_GOOGLE_FORM = {
           body: payload.toString()
         });
         waitlistStatus.classList.add('is-success');
-        waitlistStatus.textContent = 'Thanks! You have been added to the waitlist.';
+        waitlistStatus.textContent = 'Thanks! You are on the waitlist.';
         form.reset();
       } catch (error) {
         console.warn('Google Forms submission failed.', error);
         waitlistStatus.classList.add('is-error');
-        waitlistStatus.textContent = 'Submission failed. Please try again in a moment.';
+        waitlistStatus.textContent = 'Something went wrong. Please try again in a moment.';
       } finally {
         submitButton.disabled = false;
-        submitButton.textContent = submitLabel;
+        submitButton.innerHTML = submitLabel;
         form.removeAttribute('aria-busy');
       }
     });
 
-      const countdownTarget = new Date('2026-12-18T00:00:00');
-      const countdownNodes = {
-        days: document.querySelector('[data-unit="days"]'),
-        hours: document.querySelector('[data-unit="hours"]'),
-        minutes: document.querySelector('[data-unit="minutes"]'),
-        seconds: document.querySelector('[data-unit="seconds"]')
-      };
-
-      const pad = (value) => String(value).padStart(2, '0');
-
-      const updateCountdown = () => {
-        const remaining = countdownTarget.getTime() - Date.now();
-        const clamped = Math.max(0, remaining);
-        const totalSeconds = Math.floor(clamped / 1000);
-        const days = Math.floor(totalSeconds / 86400);
-        const hours = Math.floor((totalSeconds % 86400) / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-
-        countdownNodes.days.textContent = pad(days);
-        countdownNodes.hours.textContent = pad(hours);
-        countdownNodes.minutes.textContent = pad(minutes);
-        countdownNodes.seconds.textContent = pad(seconds);
-      };
-
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
+    // Save the date countdown
+    const countdownTarget = new Date('2026-12-18T00:00:00');
+    const countdownNodes = {
+      days: document.querySelector('[data-unit="days"]'),
+      hours: document.querySelector('[data-unit="hours"]'),
+      minutes: document.querySelector('[data-unit="minutes"]'),
+      seconds: document.querySelector('[data-unit="seconds"]')
+    };
+    const pad = (value) => String(value).padStart(2, '0');
+    const updateCountdown = () => {
+      const totalSeconds = Math.floor(Math.max(0, countdownTarget.getTime() - Date.now()) / 1000);
+      countdownNodes.days.textContent = pad(Math.floor(totalSeconds / 86400));
+      countdownNodes.hours.textContent = pad(Math.floor((totalSeconds % 86400) / 3600));
+      countdownNodes.minutes.textContent = pad(Math.floor((totalSeconds % 3600) / 60));
+      countdownNodes.seconds.textContent = pad(totalSeconds % 60);
+    };
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
   </script>
   <script type="module">
     import * as THREE from "three";
@@ -1528,7 +1115,6 @@ const WAITLIST_GOOGLE_FORM = {
     const fallback = document.querySelector("#upods-fallback");
     const status = document.querySelector("#upods-status");
     const colorButtons = [...document.querySelectorAll("[data-colorway]")];
-    const accentParts = [];
     let cableMaterial;
     let cableHighlightMaterial;
 
@@ -1536,11 +1122,10 @@ const WAITLIST_GOOGLE_FORM = {
       const color = button.dataset.color;
       if (cableMaterial) cableMaterial.color.set(color);
       if (cableHighlightMaterial) cableHighlightMaterial.color.set(color);
-      accentParts.forEach((material) => material.color.set(color));
       document.querySelectorAll(".fallback-cable").forEach((part) => { part.style.stroke = color; });
-      document.querySelectorAll(".fallback-collar, .fallback-module-accent").forEach((part) => { part.style.fill = color; });
       colorButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-      status.textContent = `${button.dataset.colorway[0].toUpperCase()}${button.dataset.colorway.slice(1)} cable selected`;
+      const name = button.dataset.colorway;
+      status.textContent = `${name[0].toUpperCase()}${name.slice(1)} cable`;
     }
 
     colorButtons.forEach((button) => button.addEventListener("click", () => selectColor(button)));
@@ -1574,13 +1159,12 @@ const WAITLIST_GOOGLE_FORM = {
       scene.add(product);
 
       const metal = new THREE.MeshStandardMaterial({ color: 0xd4e2eb, roughness: 0.18, metalness: 0.82 });
-      cableMaterial = new THREE.MeshStandardMaterial({ color: 0xe64458, roughness: 0.3, metalness: 0.12 });
-      cableHighlightMaterial = new THREE.MeshStandardMaterial({ color: 0xe64458, roughness: 0.24, metalness: 0.08, transparent: true, opacity: 0.34 });
+      cableMaterial = new THREE.MeshStandardMaterial({ color: 0xd9243c, roughness: 0.3, metalness: 0.12 });
+      cableHighlightMaterial = new THREE.MeshStandardMaterial({ color: 0xd9243c, roughness: 0.24, metalness: 0.08, transparent: true, opacity: 0.34 });
 
       function addCable(points) {
         const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-        const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.026, 10, false), cableMaterial);
-        product.add(cable);
+        product.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.026, 10, false), cableMaterial));
         const highlight = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.007, 7, false), cableHighlightMaterial);
         highlight.position.z += 0.029;
         product.add(highlight);
@@ -1625,8 +1209,7 @@ const WAITLIST_GOOGLE_FORM = {
         renderer.setSize(bounds.width, bounds.height, false);
       };
       resizeStage();
-      const observer = new ResizeObserver(resizeStage);
-      observer.observe(stage);
+      new ResizeObserver(resizeStage).observe(stage);
 
       let dragging = false;
       let previousX = 0;
@@ -1639,10 +1222,8 @@ const WAITLIST_GOOGLE_FORM = {
       });
       canvas.addEventListener("pointermove", (event) => {
         if (!dragging) return;
-        const dx = event.clientX - previousX;
-        const dy = event.clientY - previousY;
-        product.rotation.y += dx * 0.009;
-        product.rotation.x = THREE.MathUtils.clamp(product.rotation.x + dy * 0.006, -0.34, 0.34);
+        product.rotation.y += (event.clientX - previousX) * 0.009;
+        product.rotation.x = THREE.MathUtils.clamp(product.rotation.x + (event.clientY - previousY) * 0.006, -0.34, 0.34);
         previousX = event.clientX;
         previousY = event.clientY;
       });
@@ -1663,10 +1244,10 @@ const WAITLIST_GOOGLE_FORM = {
       if (initialColor) selectColor(initialColor);
       canvas.classList.add("is-ready");
       fallback.classList.add("is-hidden");
-      status.textContent = "Drag to rotate · choose a cable colour";
     } catch (error) {
-      console.warn("3D product view unavailable; keeping the illustrated fallback.", error);
-      status.textContent = "Illustrated concept shown · WebGL unavailable";
+      console.warn("3D view unavailable; showing the drawing instead.", error);
+      const initialColor = colorButtons.find((button) => button.getAttribute("aria-pressed") === "true");
+      if (initialColor) selectColor(initialColor);
     }
   </script>
 </body>
